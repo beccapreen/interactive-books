@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evals, Explained — A One-Pager for Legal Professionals</title>
+<style>
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --ink: #1a1a2e;
+    --ink-soft: #4a4a68;
+    --ink-faint: #8888a0;
+    --accent: #2f6f6d;
+    --accent-soft: #e9f2f1;
+    --warm: #c15f3c;
+    --warm-soft: #fdf0ea;
+    --border: #e8e6e0;
+    --shadow: 0 2px 12px rgba(26,26,46,0.07);
+    --shadow-lift: 0 8px 28px rgba(26,26,46,0.12);
+    --radius: 14px;
+  }
+  [data-theme="dark"] {
+    --bg: #15151f;
+    --surface: #1e1e2c;
+    --ink: #f0efe9;
+    --ink-soft: #b8b7c8;
+    --ink-faint: #76758c;
+    --accent: #5aa3a0;
+    --accent-soft: #1e2b2a;
+    --warm: #e07a52;
+    --warm-soft: #2d2320;
+    --border: #2e2e40;
+    --shadow: 0 2px 12px rgba(0,0,0,0.3);
+    --shadow-lift: 0 8px 28px rgba(0,0,0,0.45);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    transition: background 0.3s, color 0.3s;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 24px 80px; }
+
+  header { padding: 56px 0 10px; text-align: center; position: relative; }
+  .eyebrow {
+    display: inline-block;
+    font-size: 0.78rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  h1 { font-size: clamp(2rem, 5vw, 3.1rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.12; }
+  h1 .thin { font-weight: 300; color: var(--ink-soft); }
+  .subtitle { margin-top: 14px; color: var(--ink-soft); font-size: 1.05rem; max-width: 620px; margin-left: auto; margin-right: auto; }
+  #themeToggle {
+    position: absolute; top: 20px; right: 0;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 999px; padding: 7px 14px; cursor: pointer;
+    font-size: 0.85rem; color: var(--ink-soft); box-shadow: var(--shadow);
+  }
+
+  .one-liner {
+    margin: 36px 0;
+    background: linear-gradient(135deg, var(--accent) 0%, #1d4a48 100%);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 34px 36px;
+    box-shadow: var(--shadow-lift);
+    text-align: center;
+  }
+  .one-liner .label { font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.8; margin-bottom: 10px; }
+  .one-liner p { font-size: 1.3rem; font-weight: 500; line-height: 1.45; }
+
+  section { margin-top: 54px; }
+  h2 {
+    font-size: 1.45rem;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  h2 .n {
+    flex-shrink: 0;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.95rem; font-weight: 700;
+  }
+  .section-intro { color: var(--ink-soft); margin-bottom: 22px; }
+
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .mini-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .mini-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+  .mini-card .ico { font-size: 1.6rem; margin-bottom: 10px; }
+  .mini-card h3 { font-size: 1.02rem; margin-bottom: 6px; }
+  .mini-card p { font-size: 0.9rem; color: var(--ink-soft); }
+  .mini-card .ex { margin-top: 10px; font-size: 0.83rem; background: var(--accent-soft); color: var(--accent); border-radius: 8px; padding: 8px 12px; font-weight: 500; }
+
+  .quote {
+    border-left: 3px solid var(--warm);
+    background: var(--warm-soft);
+    border-radius: 0 10px 10px 0;
+    padding: 16px 20px;
+    margin: 20px 0;
+    font-style: italic;
+  }
+  .quote .attr { display: block; font-style: normal; font-size: 0.8rem; color: var(--ink-faint); margin-top: 6px; }
+
+  /* Loop steps */
+  .loop-step {
+    display: flex; gap: 18px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px 22px;
+    margin-bottom: 12px; box-shadow: var(--shadow);
+  }
+  .loop-step .num {
+    flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px;
+    background: var(--accent-soft); color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+  }
+  .loop-step h3 { font-size: 1rem; margin-bottom: 3px; }
+  .loop-step p { font-size: 0.91rem; color: var(--ink-soft); }
+  .loop-step .tip { margin-top: 8px; font-size: 0.84rem; color: var(--accent); font-weight: 500; }
+
+  /* Interactive demo */
+  .demo-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 26px; box-shadow: var(--shadow);
+  }
+  .demo-box .q-line { font-size: 0.95rem; margin-bottom: 4px; }
+  .demo-box .q-line strong { color: var(--accent); }
+  .demo-box .instr { font-size: 0.85rem; color: var(--ink-faint); margin-bottom: 16px; }
+  .clause {
+    display: flex; gap: 12px; align-items: flex-start;
+    border: 2px solid var(--border); border-radius: 10px;
+    padding: 12px 15px; margin-bottom: 10px;
+    cursor: pointer; transition: all 0.2s;
+    font-size: 0.88rem; color: var(--ink-soft);
+  }
+  .clause:hover { border-color: var(--accent); }
+  .clause.picked { border-color: var(--accent); background: var(--accent-soft); }
+  .clause .cb {
+    flex-shrink: 0; width: 20px; height: 20px; border-radius: 6px;
+    border: 2px solid var(--border); margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; color: transparent;
+  }
+  .clause.picked .cb { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .clause strong { color: var(--ink); display: block; font-size: 0.85rem; }
+  .demo-actions { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    background: var(--accent); color: #fff; border: none;
+    padding: 10px 20px; border-radius: 999px; cursor: pointer;
+    font-size: 0.9rem; font-weight: 600; font-family: inherit;
+    transition: transform 0.15s, opacity 0.2s;
+  }
+  .btn:hover { transform: scale(1.04); }
+  .btn.ghost { background: transparent; color: var(--ink-faint); border: 1px solid var(--border); font-weight: 500; }
+  .demo-result {
+    margin-top: 16px; padding: 16px 18px; border-radius: 10px;
+    background: var(--accent-soft); font-size: 0.92rem; display: none;
+  }
+  .demo-result.show { display: block; animation: fadeUp 0.3s ease; }
+  .demo-result .scores { display: flex; gap: 22px; margin-bottom: 10px; flex-wrap: wrap; }
+  .demo-result .scores div { text-align: center; }
+  .demo-result .scores .v { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+  .demo-result .scores .k { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-faint); }
+  .demo-result p { color: var(--ink-soft); font-size: 0.88rem; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Glossary */
+  .gloss {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); margin-bottom: 10px;
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  .gloss-head {
+    padding: 15px 20px; cursor: pointer; user-select: none;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .gloss-head h3 { font-size: 0.98rem; flex: 1; }
+  .gloss-head .plain { font-size: 0.82rem; color: var(--ink-faint); font-weight: 400; display: block; }
+  .gloss .chev { color: var(--ink-faint); font-size: 0.8rem; transition: transform 0.3s; }
+  .gloss.open .chev { transform: rotate(180deg); }
+  .gloss-body { max-height: 0; overflow: hidden; transition: max-height 0.35s ease; }
+  .gloss-body-inner { padding: 0 20px 18px; font-size: 0.9rem; color: var(--ink-soft); }
+  .gloss.open .gloss-body { max-height: 500px; }
+  .gloss-body-inner .legal-analogy { margin-top: 8px; padding: 10px 14px; background: var(--warm-soft); border-radius: 8px; font-size: 0.85rem; color: var(--ink); }
+  .gloss-body-inner .legal-analogy::before { content: "⚖️ Legal analogy: "; font-weight: 600; }
+
+  /* Soundbites */
+  .sound {
+    background: var(--surface); border: 1px solid var(--border);
+    border-left: 4px solid var(--warm);
+    border-radius: 10px; padding: 16px 20px; margin-bottom: 12px;
+    box-shadow: var(--shadow); font-size: 0.95rem;
+  }
+  .sound .ctx { display: block; font-size: 0.78rem; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 5px; }
+
+  /* Pitfalls */
+  .pit { display: flex; gap: 14px; margin-bottom: 14px; align-items: flex-start; }
+  .pit .x {
+    flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--warm-soft); color: var(--warm);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.9rem; margin-top: 2px;
+  }
+  .pit p { font-size: 0.93rem; color: var(--ink-soft); }
+  .pit strong { color: var(--ink); }
+
+  footer { text-align: center; margin-top: 60px; font-size: 0.82rem; color: var(--ink-faint); }
+  footer a { color: var(--accent); }
+
+  @media print {
+    #themeToggle, .demo-actions { display: none; }
+    .gloss-body { max-height: none; }
+    body { background: #fff; }
+  }
+  @media (max-width: 600px) {
+    #themeToggle { position: static; margin-bottom: 14px; }
+    header { padding-top: 28px; }
+    .one-liner { padding: 26px 22px; }
+    .one-liner p { font-size: 1.1rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <button id="themeToggle" aria-label="Toggle dark mode">🌙 Dark</button>
+  <span class="eyebrow">LegalTech Explainer · One-Pager</span>
+  <h1>Evals, <span class="thin">Explained</span></h1>
+  <p class="subtitle">How legal teams measure whether an AI tool is actually good — and how to talk about it with confidence.</p>
+</header>
+
+<div class="one-liner">
+  <div class="label">If you only remember one sentence</div>
+  <p>An eval is a repeatable exam for an AI system: a fixed set of questions with lawyer-approved correct answers, scored every time anything changes.</p>
+</div>
+
+<section id="why">
+  <h2><span class="n">1</span> Why lawyers should care</h2>
+  <p class="section-intro">Two reasons, both practical:</p>
+  <div class="grid3">
+    <div class="mini-card">
+      <div class="ico">🔄</div>
+      <h3>Models change underneath you</h3>
+      <p>AI vendors ship new model versions constantly. A prompt or skill that worked brilliantly last month can quietly degrade. Without evals, the first person to notice is a lawyer mid-matter — or worse, a client.</p>
+    </div>
+    <div class="mini-card">
+      <div class="ico">⏱️</div>
+      <h3>Trust is the whole time-saving</h3>
+      <p>If lawyers can't trust the output, they re-check everything — and a two-hour task becomes five. Evals are how you earn back the checking time by knowing <em>where</em> the tool is reliable.</p>
+    </div>
+  </div>
+  <div class="quote">"For lawyers, 95% accuracy is not enough. If 95% is what you're getting, you need to get to 100 — and evals are what help you spot those gaps and fix them."<span class="attr">— Margot, Legal Nodes · Dawn Capital × Claude Legal fireside, Dec 2026</span></div>
+</section>
+
+<section id="anatomy">
+  <h2><span class="n">2</span> The anatomy of an eval</h2>
+  <p class="section-intro">Every eval — from a startup's test script to a law firm's vendor benchmark — has the same three parts:</p>
+  <div class="grid3">
+    <div class="mini-card">
+      <div class="ico">📋</div>
+      <h3>A test set</h3>
+      <p>Representative questions or documents, each paired with a "gold" answer a senior lawyer has signed off as correct.</p>
+      <div class="ex">Like a bundle of past exam papers with the model answers attached</div>
+    </div>
+    <div class="mini-card">
+      <div class="ico">✅</div>
+      <h3>A scorer</h3>
+      <p>The marking scheme: exact match for factual lookups, a human-graded rubric for judgment calls, or a second AI marking against the rubric ("LLM-as-judge") for scale.</p>
+      <div class="ex">Like the examiner's mark scheme — agreed before the exam, not after</div>
+    </div>
+    <div class="mini-card">
+      <div class="ico">📈</div>
+      <h3>A benchmark</h3>
+      <p>Run the whole set repeatedly — across model versions, prompt edits, or competing vendors — and compare scores over time, not just once.</p>
+      <div class="ex">Like league tables across exam sittings, not one student's single result</div>
+    </div>
+  </div>
+</section>
+
+<section id="demo">
+  <h2><span class="n">3</span> Try it: score a retrieval yourself</h2>
+  <p class="section-intro">The most common legal use of evals is testing <strong>retrieval</strong> — did the tool fetch the right material before answering? Play examiner. The question put to the AI was:</p>
+  <div class="demo-box">
+    <p class="q-line"><strong>Question:</strong> "What is the supplier's liability cap under this agreement?"</p>
+    <p class="instr">The AI retrieved four clauses to answer from. Tick the ones that are actually relevant, then score it. (A senior lawyer has already decided the gold answer: clauses 12.1 <em>and</em> 12.3 are both needed — the cap and its carve-outs.)</p>
+    <div class="clause" data-gold="1"><div class="cb">✓</div><div><strong>Clause 12.1 — Limitation of liability</strong>"...the Supplier's total aggregate liability shall not exceed 150% of the Charges paid in the preceding 12 months..."</div></div>
+    <div class="clause" data-gold="0"><div class="cb">✓</div><div><strong>Clause 4.2 — Payment terms</strong>"...invoices are payable within 30 days of receipt..."</div></div>
+    <div class="clause" data-gold="1"><div class="cb">✓</div><div><strong>Clause 12.3 — Exceptions</strong>"...nothing in this Agreement limits liability for death, personal injury, fraud, or breach of clause 9 (Confidentiality)..."</div></div>
+    <div class="clause" data-gold="0"><div class="cb">✓</div><div><strong>Clause 15.1 — Governing law</strong>"...this Agreement is governed by the laws of England and Wales..."</div></div>
+    <div class="demo-actions">
+      <button class="btn" id="scoreBtn">Score this retrieval</button>
+      <button class="btn ghost" id="resetBtn">Reset</button>
+    </div>
+    <div class="demo-result" id="demoResult">
+      <div class="scores">
+        <div><div class="v" id="precV">—</div><div class="k">Precision</div></div>
+        <div><div class="v" id="recV">—</div><div class="k">Recall</div></div>
+      </div>
+      <p id="demoExplain"></p>
+    </div>
+  </div>
+</section>
+
+<section id="loop">
+  <h2><span class="n">4</span> The benchmarking loop, step by step</h2>
+  <p class="section-intro">How a law firm actually uses this to decide whether retrieved information is effective and good:</p>
+
+  <div class="loop-step"><div class="num">1</div><div>
+    <h3>Build the gold dataset</h3>
+    <p>Collect 50–200 real questions lawyers actually ask of the tool. For each, a senior lawyer records the correct answer <strong>and the exact source clauses it must come from</strong>. Include trick cases: questions where the honest answer is "no such clause exists", near-miss wording, and superseded document versions.</p>
+    <div class="tip">This is the step firms skip — and it's the one that encodes your firm's judgment. It's reusable across every model and vendor for years.</div>
+  </div></div>
+
+  <div class="loop-step"><div class="num">2</div><div>
+    <h3>Score retrieval and answers separately</h3>
+    <p>A wrong answer has two possible causes. <strong>Retrieval metrics</strong> ask: did it fetch the right material (recall), without drowning it in irrelevant material (precision), from current sources — in-force legislation, not-overturned cases? <strong>Answer metrics</strong> ask: given the right material, was the answer accurate, complete, and honestly cited?</p>
+    <div class="tip">Cheap automated check: does every clause number the AI cites actually exist in the document? That alone catches most hallucination.</div>
+  </div></div>
+
+  <div class="loop-step"><div class="num">3</div><div>
+    <h3>Set the pass bar and grade at two speeds</h3>
+    <p>A senior lawyer hand-marks a sample (say 20%) to calibrate. An LLM-as-judge marks the full set against the same rubric so you can afford to run it weekly. The human sample tells you whether to trust the judge.</p>
+  </div></div>
+
+  <div class="loop-step"><div class="num">4</div><div>
+    <h3>Re-run on every change — and compare vendors</h3>
+    <p>New model release, edited prompt, updated playbook, rival tool on trial: run the benchmark before rollout. If recall on "find the liability cap" questions drops from 98% to 91%, you caught a regression before a client matter did. The same harness benchmarks Claude vs. a legal AI vendor vs. a cheaper model <em>on your own work</em> — not on marketing claims.</p>
+    <div class="tip">This pairs with API-first procurement: if you can measure capability on your own test set, you can swap vendors with confidence.</div>
+  </div></div>
+
+  <div class="loop-step"><div class="num">5</div><div>
+    <h3>Feed failures back</h3>
+    <p>Every wrong answer becomes either a fix — better data structuring, a playbook edit, a prompt change — or a new test case. Over time the eval set grows into a living record of what "good" means at your firm.</p>
+  </div></div>
+</section>
+
+<section id="glossary">
+  <h2><span class="n">5</span> The vocabulary, in plain English</h2>
+  <p class="section-intro">The six terms that come up in every evals conversation. Click to expand.</p>
+
+  <div class="gloss"><div class="gloss-head"><h3>Gold dataset <span class="plain">the answer key</span></h3><span class="chev">▼</span></div>
+  <div class="gloss-body"><div class="gloss-body-inner">The set of inputs paired with verified correct answers, signed off by someone whose judgment you trust. "Gold" because it's the standard everything is measured against.<div class="legal-analogy">The model answers a senior associate writes before marking trainee work.</div></div></div></div>
+
+  <div class="gloss"><div class="gloss-head"><h3>Recall <span class="plain">did it find everything it should have?</span></h3><span class="chev">▼</span></div>
+  <div class="gloss-body"><div class="gloss-body-inner">Of all the genuinely relevant material, what fraction did the system retrieve? Low recall = it missed things. In legal work, recall failures are the scary ones — the unflagged change-of-control clause.<div class="legal-analogy">A disclosure exercise that misses responsive documents has a recall problem.</div></div></div></div>
+
+  <div class="gloss"><div class="gloss-head"><h3>Precision <span class="plain">was what it found actually relevant?</span></h3><span class="chev">▼</span></div>
+  <div class="gloss-body"><div class="gloss-body-inner">Of everything the system retrieved, what fraction was actually relevant? Low precision = noise. It wastes reviewer time and can mislead the model into answering from the wrong clause.<div class="legal-analogy">A junior who answers your question by forwarding the entire data room has a precision problem.</div></div></div></div>
+
+  <div class="gloss"><div class="gloss-head"><h3>Hallucination check <span class="plain">does the citation actually exist?</span></h3><span class="chev">▼</span></div>
+  <div class="gloss-body"><div class="gloss-body-inner">An automated test that every clause, case, or section the AI cites genuinely exists in the source material (and says what the AI claims). The cheapest, highest-value eval a legal team can run.<div class="legal-analogy">Cite-checking a brief — except a script does the first pass on every single output.</div></div></div></div>
+
+  <div class="gloss"><div class="gloss-head"><h3>LLM-as-judge <span class="plain">an AI marking an AI</span></h3><span class="chev">▼</span></div>
+  <div class="gloss-body"><div class="gloss-body-inner">Using a second AI model to grade the first one's answers against your rubric. Not perfectly reliable — which is why you calibrate it against a human-marked sample — but it makes running 200 test cases weekly affordable.<div class="legal-analogy">A paralegal doing first-pass review under a partner's spot-checking.</div></div></div></div>
+
+  <div class="gloss"><div class="gloss-head"><h3>Regression <span class="plain">it got worse and nobody meant it to</span></h3><span class="chev">▼</span></div>
+  <div class="gloss-body"><div class="gloss-body-inner">A drop in performance caused by a change — new model version, edited prompt, restructured knowledge base. Benchmarks exist mainly to catch regressions before users do.<div class="legal-analogy">A precedent "improved" by one team that quietly breaks another team's standard deal.</div></div></div></div>
+</section>
+
+<section id="soundbites">
+  <h2><span class="n">6</span> How to explain it in one breath</h2>
+  <p class="section-intro">Pick the version that fits the room:</p>
+  <div class="sound"><span class="ctx">To a managing partner</span>"It's quality control for AI. We keep an exam the tool must pass before any change goes near client work — and the exam is written from our own matters, so it measures what we actually do."</div>
+  <div class="sound"><span class="ctx">To a sceptical lawyer</span>"You wouldn't rely on a trainee you'd never reviewed. An eval is the review file: here are 100 real questions, here's how often it's right, here's exactly where it fails — so you know when to trust it and when to check."</div>
+  <div class="sound"><span class="ctx">To a vendor in procurement</span>"Don't show us your demo — run our test set. We'll compare your scores on our documents against the incumbent and the general-purpose model, same questions, same marking scheme."</div>
+  <div class="sound"><span class="ctx">At the proverbial dinner party</span>"AI tools are brilliant and occasionally confidently wrong. An eval is how you find out which, before it matters — it's just a mock exam the AI sits every week."</div>
+</section>
+
+<section id="pitfalls">
+  <h2><span class="n">7</span> Common pitfalls</h2>
+  <div class="pit"><div class="x">✕</div><p><strong>Testing once, at purchase.</strong> The tool changes monthly; your eval must run monthly. A benchmark from the procurement process is already stale.</p></div>
+  <div class="pit"><div class="x">✕</div><p><strong>Only easy questions.</strong> If every test case has a clean answer, you'll never learn how the tool fails. Include "no such clause exists", ambiguous wording, and out-of-date sources.</p></div>
+  <div class="pit"><div class="x">✕</div><p><strong>One blended score.</strong> "87% accurate" hides whether the problem is retrieval or reasoning — and you fix those differently. Score them separately.</p></div>
+  <div class="pit"><div class="x">✕</div><p><strong>Skipping the human calibration.</strong> An LLM judge marking unchecked is the blind leading the blind. Keep a lawyer-marked sample as the anchor.</p></div>
+  <div class="pit"><div class="x">✕</div><p><strong>Treating the gold dataset as overhead.</strong> It's the opposite: it's your firm's judgment, encoded, portable across every vendor and model you'll ever trial.</p></div>
+</section>
+
+<footer>
+  Companion to the <a href="../dawn-fireside-claude-legal/">Dawn Fireside — Claude for Legal takeaways</a> · December 2026<br>
+  Works as a printed one-pager too — just hit print.
+</footer>
+
+</div>
+
+<script>
+  // Theme
+  const toggle = document.getElementById('themeToggle');
+  function setTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    toggle.textContent = t === 'dark' ? '☀️ Light' : '🌙 Dark';
+    try { localStorage.setItem('dawnTheme', t); } catch(e) {}
+  }
+  toggle.addEventListener('click', () => setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+  try { setTheme(localStorage.getItem('dawnTheme') || 'light'); } catch(e) {}
+
+  // Glossary accordions
+  document.querySelectorAll('.gloss-head').forEach(h => h.addEventListener('click', () => h.parentElement.classList.toggle('open')));
+
+  // Retrieval demo
+  const clauses = document.querySelectorAll('.clause');
+  clauses.forEach(c => c.addEventListener('click', () => c.classList.toggle('picked')));
+  document.getElementById('scoreBtn').addEventListener('click', () => {
+    const picked = [...clauses].filter(c => c.classList.contains('picked'));
+    const goldTotal = [...clauses].filter(c => c.dataset.gold === '1').length;
+    const truePos = picked.filter(c => c.dataset.gold === '1').length;
+    const prec = picked.length ? Math.round(100 * truePos / picked.length) : 0;
+    const rec = Math.round(100 * truePos / goldTotal);
+    document.getElementById('precV').textContent = picked.length ? prec + '%' : '—';
+    document.getElementById('recV').textContent = rec + '%';
+    let msg;
+    if (!picked.length) {
+      msg = 'You retrieved nothing — recall is 0%. An AI that answers anyway is now guessing. This is why "no relevant clause found" must be a tested, rewarded answer.';
+    } else if (prec === 100 && rec === 100) {
+      msg = 'Perfect: both relevant clauses (12.1 and 12.3), nothing irrelevant. Note that stopping at 12.1 alone would have missed the carve-outs — a classic recall failure that changes the legal answer.';
+    } else if (rec < 100 && prec === 100) {
+      msg = 'Everything you picked was relevant (precision 100%), but you missed a clause the gold answer requires — most likely 12.3. The cap means something different without its carve-outs. Missing material is the dangerous failure mode in legal retrieval.';
+    } else if (rec === 100 && prec < 100) {
+      msg = 'You found both required clauses (recall 100%) but included irrelevant ones too. Noise wastes reviewer time and can mislead the model into answering from the wrong clause.';
+    } else {
+      msg = 'Mixed result: some relevant material missed, some irrelevant material included. A real eval would log this question as a failure case and ask why the retriever ranked payment terms above the liability carve-outs.';
+    }
+    document.getElementById('demoExplain').textContent = msg;
+    document.getElementById('demoResult').classList.add('show');
+  });
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    clauses.forEach(c => c.classList.remove('picked'));
+    document.getElementById('demoResult').classList.remove('show');
+  });
+</script>
+</body>
+</html>
