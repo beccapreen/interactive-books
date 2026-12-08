@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dawn Fireside — Claude for Legal: Key Takeaways</title>
+<style>
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --ink: #1a1a2e;
+    --ink-soft: #4a4a68;
+    --ink-faint: #8888a0;
+    --accent: #c15f3c;
+    --accent-soft: #fdf0ea;
+    --gold: #b8860b;
+    --border: #e8e6e0;
+    --shadow: 0 2px 12px rgba(26,26,46,0.07);
+    --shadow-lift: 0 8px 28px rgba(26,26,46,0.12);
+    --radius: 14px;
+  }
+  [data-theme="dark"] {
+    --bg: #15151f;
+    --surface: #1e1e2c;
+    --ink: #f0efe9;
+    --ink-soft: #b8b7c8;
+    --ink-faint: #76758c;
+    --accent: #e07a52;
+    --accent-soft: #2d2320;
+    --border: #2e2e40;
+    --shadow: 0 2px 12px rgba(0,0,0,0.3);
+    --shadow-lift: 0 8px 28px rgba(0,0,0,0.45);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    transition: background 0.3s, color 0.3s;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* ---------- Header ---------- */
+  header {
+    padding: 56px 0 32px;
+    text-align: center;
+    position: relative;
+  }
+  .eyebrow {
+    display: inline-block;
+    font-size: 0.78rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: clamp(1.9rem, 4.5vw, 3rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  h1 .thin { font-weight: 300; color: var(--ink-soft); }
+  .subtitle {
+    margin-top: 14px;
+    color: var(--ink-soft);
+    font-size: 1.05rem;
+    max-width: 640px;
+    margin-left: auto; margin-right: auto;
+  }
+  .meta-pills { margin-top: 22px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .pill {
+    font-size: 0.82rem;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--ink-soft);
+    box-shadow: var(--shadow);
+  }
+  #themeToggle {
+    position: absolute; top: 20px; right: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 14px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    box-shadow: var(--shadow);
+    transition: transform 0.15s;
+  }
+  #themeToggle:hover { transform: scale(1.05); }
+
+  /* ---------- Stats strip ---------- */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+    margin: 28px 0 10px;
+  }
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 16px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .stat .num { font-size: 1.7rem; font-weight: 700; color: var(--accent); line-height: 1.2; }
+  .stat .lbl { font-size: 0.78rem; color: var(--ink-faint); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* ---------- Tabs ---------- */
+  nav.tabs {
+    display: flex;
+    gap: 6px;
+    margin: 36px 0 28px;
+    flex-wrap: wrap;
+    justify-content: center;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    padding: 14px 0;
+    z-index: 10;
+    transition: background 0.3s;
+  }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-soft);
+    padding: 9px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.92rem;
+    font-weight: 500;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .tab-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(193,95,60,0.35);
+  }
+  .panel { display: none; animation: fadeUp 0.35s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  h2.section-title {
+    font-size: 1.35rem;
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+  }
+  p.section-intro { color: var(--ink-soft); margin-bottom: 24px; font-size: 0.97rem; }
+
+  /* ---------- Cards / accordions ---------- */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: box-shadow 0.25s;
+  }
+  .card:hover { box-shadow: var(--shadow-lift); }
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 22px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .card-head .icon {
+    flex-shrink: 0;
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+  }
+  .card-head h3 { font-size: 1.03rem; font-weight: 600; flex: 1; }
+  .card-head .tagline { font-size: 0.82rem; color: var(--ink-faint); font-weight: 400; display: block; margin-top: 2px; }
+  .chev {
+    flex-shrink: 0;
+    transition: transform 0.3s;
+    color: var(--ink-faint);
+    font-size: 0.85rem;
+  }
+  .card.open .chev { transform: rotate(180deg); }
+  .card-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+  }
+  .card.open .card-body { max-height: 1200px; }
+  .card-body-inner { padding: 0 22px 22px; color: var(--ink-soft); font-size: 0.95rem; }
+  .card-body-inner ul { padding-left: 20px; margin-top: 8px; }
+  .card-body-inner li { margin-bottom: 8px; }
+  .card-body-inner strong { color: var(--ink); }
+
+  /* ---------- Quote blocks ---------- */
+  .quote {
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 0 10px 10px 0;
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-style: italic;
+    color: var(--ink);
+    font-size: 0.93rem;
+  }
+  .quote .attr { display: block; font-style: normal; font-size: 0.8rem; color: var(--ink-faint); margin-top: 6px; }
+
+  /* ---------- Quote carousel ---------- */
+  .carousel {
+    background: linear-gradient(135deg, var(--accent) 0%, #8a3d24 100%);
+    border-radius: var(--radius);
+    padding: 36px 32px 30px;
+    color: #fff;
+    margin: 30px 0;
+    text-align: center;
+    box-shadow: var(--shadow-lift);
+    position: relative;
+  }
+  .carousel .q { font-size: 1.15rem; font-style: italic; min-height: 80px; display: flex; align-items: center; justify-content: center; line-height: 1.5; }
+  .carousel .a { margin-top: 12px; font-size: 0.85rem; opacity: 0.85; letter-spacing: 0.05em; text-transform: uppercase; }
+  .carousel .dots { margin-top: 18px; display: flex; gap: 8px; justify-content: center; }
+  .carousel .dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: rgba(255,255,255,0.35);
+    cursor: pointer;
+    border: none;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .carousel .dot.active { background: #fff; transform: scale(1.25); }
+
+  /* ---------- Speaker grid ---------- */
+  .speakers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+    margin-top: 10px;
+  }
+  .speaker {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .speaker:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+  .speaker .avatar {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 12px;
+  }
+  .speaker h4 { font-size: 1rem; }
+  .speaker .role { font-size: 0.83rem; color: var(--accent); font-weight: 500; margin-bottom: 8px; }
+  .speaker p { font-size: 0.87rem; color: var(--ink-soft); }
+
+  /* ---------- Checklist ---------- */
+  .check-item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: all 0.2s;
+  }
+  .check-item:hover { box-shadow: var(--shadow-lift); }
+  .check-item .box {
+    flex-shrink: 0;
+    width: 24px; height: 24px;
+    border: 2px solid var(--border);
+    border-radius: 7px;
+    margin-top: 2px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem;
+    color: transparent;
+    transition: all 0.2s;
+  }
+  .check-item.done .box { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .check-item.done .txt { opacity: 0.55; text-decoration: line-through; }
+  .check-item .txt strong { display: block; font-size: 0.97rem; color: var(--ink); }
+  .check-item .txt span { font-size: 0.87rem; color: var(--ink-soft); }
+  .progress-note { text-align: center; font-size: 0.85rem; color: var(--ink-faint); margin-bottom: 18px; }
+
+  /* ---------- Demo timeline ---------- */
+  .demo {
+    position: relative;
+    padding-left: 34px;
+    margin-bottom: 26px;
+  }
+  .demo::before {
+    content: "";
+    position: absolute;
+    left: 10px; top: 8px; bottom: -20px;
+    width: 2px;
+    background: var(--border);
+  }
+  .demo:last-child::before { display: none; }
+  .demo::after {
+    content: "";
+    position: absolute;
+    left: 4px; top: 6px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 3px solid var(--bg);
+  }
+  .demo h3 { font-size: 1.05rem; margin-bottom: 2px; }
+  .demo .org { font-size: 0.82rem; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .demo p { color: var(--ink-soft); font-size: 0.93rem; margin-bottom: 8px; }
+  .demo .highlights { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .demo .hl {
+    font-size: 0.78rem;
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+
+  /* ---------- Open questions ---------- */
+  .oq {
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin-bottom: 12px;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+  .oq strong { color: var(--ink); }
+
+  footer {
+    text-align: center;
+    margin-top: 50px;
+    font-size: 0.82rem;
+    color: var(--ink-faint);
+  }
+  @media (max-width: 600px) {
+    .carousel .q { font-size: 1rem; }
+    #themeToggle { position: static; margin-bottom: 16px; }
+    header { padding-top: 28px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <button id="themeToggle" aria-label="Toggle dark mode">🌙 Dark</button>
+  <span class="eyebrow">Fireside &amp; Demos · Key Takeaways</span>
+  <h1>Claude for Legal <span class="thin">at Dawn Capital</span></h1>
+  <p class="subtitle">How legal teams are adopting AI safely and effectively — combining general models with purpose-built workflows, skills, and governance.</p>
+  <div class="meta-pills">
+    <span class="pill">📅 1 December 2026</span>
+    <span class="pill">🏛️ Hosted at Dawn Capital</span>
+    <span class="pill">🤝 Anthropic Claude Legal community</span>
+  </div>
+</header>
+
+<div class="stats">
+  <div class="stat"><div class="num">900</div><div class="lbl">People given Claude at one law firm</div></div>
+  <div class="stat"><div class="num">~20</div><div class="lbl">Internal skills ready to roll out</div></div>
+  <div class="stat"><div class="num">50%</div><div class="lbl">Legal tickets resolved with no human</div></div>
+  <div class="stat"><div class="num">&lt;$4</div><div class="lbl">Cost per compliance self-assessment</div></div>
+</div>
+
+<div class="carousel">
+  <div class="q" id="carouselQuote">"Will the next model release make your product better or worse? If it destroys your existence, it's probably not an investable business."</div>
+  <div class="a" id="carouselAttr">Dawn Capital — on vertical AI</div>
+  <div class="dots" id="carouselDots"></div>
+</div>
+
+<nav class="tabs" id="tabs">
+  <button class="tab-btn active" data-panel="takeaways">💡 Key Takeaways</button>
+  <button class="tab-btn" data-panel="security">🔐 Security &amp; Trust</button>
+  <button class="tab-btn" data-panel="demos">🛠️ The Demos</button>
+  <button class="tab-btn" data-panel="speakers">🎤 Who Spoke</button>
+  <button class="tab-btn" data-panel="action">✅ Back at Your Desk</button>
+</nav>
+
+<!-- ============ TAKEAWAYS ============ -->
+<section class="panel active" id="takeaways">
+  <h2 class="section-title">Six big ideas from the discussion</h2>
+  <p class="section-intro">Click each card to expand. These are the themes that kept coming back across the fireside, the panel, and the demos.</p>
+
+  <div class="card open">
+    <div class="card-head">
+      <div class="icon">🏗️</div>
+      <h3>Vertical legal AI survives the model giants<span class="tagline">Why Harvey, Legora &amp; co. keep growing alongside Claude</span></h3>
+      <span class="chev">▼</span>
+    </div>
+    <div class="card-body"><div class="card-body-inner">
+      <p>Dawn Capital's view: general models are phenomenal <strong>individual productivity tools</strong>, but vertical vendors win where the <em>whole organization</em> needs:</p>
+      <ul>
+        <li><strong>Specific content</strong> — deterministic, hard-to-access legal material</li>
+        <li><strong>Specialized workflows</strong> — customization to the unique job to be done</li>
+        <li><strong>Maintenance</strong> — most people never maintain their own agents; vendors do</li>
+        <li><strong>Adoption</strong> — the gap between capability and adoption is where vertical AI lives</li>
+      </ul>
+      <div class="quote">"The line between software and services is blurring — Harvey and Legora sell you software <em>and</em> three legal engineers to drive the rollout."<span class="attr">— Panel moderator</span></div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="icon">🚀</div>
+      <h3>Buy AND build — with an API-first rule<span class="tagline">Mourant's rollout philosophy for 900 people</span></h3>
+      <span class="chev">▼</span>
+    </div>
+    <div class="card-body"><div class="card-body-inner">
+      <p>Mourant rolled Claude out to all 900 staff and treats buy-vs-build as <strong>buy <em>and</em> build</strong>:</p>
+      <ul>
+        <li>Buy for heavy-duty cases (large-scale litigation review of hundreds of thousands of documents)</li>
+        <li><strong>Always buy API-first</strong>: "I'm not buying your tool to use your tool — I'm buying your capability, and I want to be able to swap it out later."</li>
+        <li>A <strong>power-users group</strong> gets time away from billable hours, a Claude budget, and direct access to engineering</li>
+        <li>Lawyers building skills are discovering software engineers' classic headache: <strong>once your skill is used firm-wide, you're a dependency</strong> — so governance matters</li>
+      </ul>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="icon">🧩</div>
+      <h3>Skills = "a precedent plus a bit of software"<span class="tagline">The packaging unit for legal knowledge</span></h3>
+      <span class="chev">▼</span>
+    </div>
+    <div class="card-body"><div class="card-body-inner">
+      <p>The panel's working definition: a skill sits <strong>somewhere between a precedent and software</strong> — a mix of knowledge, process, and sometimes small bits of code that packages up how a task should be done.</p>
+      <ul>
+        <li>Build the habit: do a recurring task in one Claude chat for a week, then ask <em>"can you build a skill of this?"</em></li>
+        <li>Claude has a skill for creating skills — you can literally say "turn this into a skill"</li>
+        <li>Evals matter: <strong>"For lawyers, 95% accuracy is not enough"</strong> — measure outcomes, because models change under you</li>
+      </ul>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="icon">⚡</div>
+      <h3>Vibe coding: superpower with guardrails<span class="tagline">Lawyers can build — but someone has to industrialize it</span></h3>
+      <span class="chev">▼</span>
+    </div>
+    <div class="card-body"><div class="card-body-inner">
+      <p>The real gift of vibe coding is <strong>articulation</strong> — lawyers can finally show engineers what they mean instead of describing a form and waiting six months for the wrong website.</p>
+      <ul>
+        <li>Firms are building <strong>technical guardrails</strong>: sandboxed environments, approved runtimes, dependency rules (e.g. packages must be at least two weeks old)</li>
+        <li>Artifacts are "vibe coding light" — great for individual contributors, <strong>dangerous as unmanaged business dependencies</strong></li>
+        <li>The pattern: let lawyers prototype in low-code, then engineering industrializes what's worth scaling</li>
+      </ul>
+      <div class="quote">"Go build things — but know your limits. You can vibe code a CRM; you can't vibe draft a share purchase agreement."<span class="attr">— Panel discussion</span></div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="icon">📚</div>
+      <h3>Data and knowledge are the real moat<span class="tagline">"You can build 100 skills a day — the hard part is the know-how"</span></h3>
+      <span class="chev">▼</span>
+    </div>
+    <div class="card-body"><div class="card-body-inner">
+      <p>Everyone agreed the bottleneck isn't building tools — it's <strong>organizing the knowledge they draw from</strong>.</p>
+      <ul>
+        <li>One speaker's entire next 18 months: organize the firm's data and build a <strong>context layer</strong> that routes the right data to the right chat window or tool</li>
+        <li><strong>Schema</strong> = how you store and structure data for the questions you'll ask it; <strong>taxonomy</strong> = applying that discipline to a domain (e.g. how you think about contract risk)</li>
+        <li>The key skill set is a <strong>lawyer with a knowledge mindset who is AI-native</strong> — domain knowledge beats technical skill, because "throwing data around has never been easier"</li>
+      </ul>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="icon">🔮</div>
+      <h3>12-month predictions<span class="tagline">Where the panel thinks this is heading</span></h3>
+      <span class="chev">▼</span>
+    </div>
+    <div class="card-body"><div class="card-body-inner">
+      <ul>
+        <li><strong>Infrastructure attack:</strong> Anthropic will move into core legal-tech infrastructure — proper document stores competing with the iManages of the world</li>
+        <li><strong>Beyond chat:</strong> chat assistants are an experimentation ground, not the next decade — expect products mixing <strong>deterministic and probabilistic</strong> tech</li>
+        <li><strong>Education is the gap:</strong> forward-deployed <em>legal</em> engineers are rising, but training isn't catching up — the big bet is teaching lawyers legal-engineering skills</li>
+        <li><strong>Local models:</strong> many legal tasks don't need frontier power; on-device models could drive marginal task cost toward zero (imagine fanning a document review out across thousands of laptops)</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<!-- ============ SECURITY ============ -->
+<section class="panel" id="security">
+  <h2 class="section-title">Security, privilege &amp; compliance</h2>
+  <p class="section-intro">The number one topic lawyers ask about. The panel's take was more bullish — and more nuanced — than the usual pitchforks.</p>
+
+  <div class="card open">
+    <div class="card-head">
+      <div class="icon">⚖️</div>
+      <h3>Two different questions people conflate<span class="tagline">Using Claude vs. what Claude builds</span></h3>
+      <span class="chev">▼</span>
+    </div>
+    <div class="card-body"><div class="card-body-inner">
+      <ul>
+        <li><strong>Is it safe for lawyers to use Claude for advice?</strong> "People are over-paranoid. It's no different from trusting any SaaS vendor — NetDocuments, iManage. Enterprise plans commit to confidentiality and no training. It's ultimately a question of trust."</li>
+        <li><strong>Is the thing a lawyer vibe-coded safe?</strong> A completely separate question — that's where guardrails, sandboxes, and engineering review come in.</li>
+      </ul>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="icon">🎓</div>
+      <h3>Privilege hinges on training, not retention<span class="tagline">What courts seem to care about so far</span></h3>
+      <span class="chev">▼</span>
+    </div>
+    <div class="card-body"><div class="card-body-inner">
+      <p>No clear answers yet and it varies by jurisdiction, but the emerging theme:</p>
+      <ul>
+        <li>If the vendor <strong>trains on your data</strong> (as consumer versions may, unless disabled) — privilege is probably at risk</li>
+        <li>On a <strong>team/enterprise plan</strong> with no-training commitments — probably not</li>
+        <li>Pragmatic move: <strong>segment use cases</strong> — fine for commercial contracts internally, maybe not for live litigation</li>
+      </ul>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="icon">🗄️</div>
+      <h3>ZDR, demystified<span class="tagline">Zero data retention ≠ no training</span></h3>
+      <span class="chev">▼</span>
+    </div>
+    <div class="card-body"><div class="card-body-inner">
+      <ul>
+        <li><strong>ZDR</strong> = the lab commits not to store your chats/logs at all. Most labs retain for no more than ~30 days anyway (justified by abuse detection), so the fight is over <strong>0 vs 30 days</strong></li>
+        <li>Retention is <strong>independent of training</strong> — a vendor can retain without training, and the two get constantly conflated</li>
+        <li>For sensitive jurisdictions, <strong>bring-your-own-encryption-key</strong> (offered by tools like Harvey and Legora) may matter more than ZDR</li>
+      </ul>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="icon">🌍</div>
+      <h3>Geography is a real constraint<span class="tagline">Global firms must plan for jurisdictional gaps</span></h3>
+      <span class="chev">▼</span>
+    </div>
+    <div class="card-body"><div class="card-body-inner">
+      <ul>
+        <li>Mourant found it <strong>couldn't use Claude in Hong Kong</strong> — some jurisdictions are simply unavailable</li>
+        <li>If a whole workflow is automated in one jurisdiction and it's "back to pen and paper" in another, you need a backup plan</li>
+        <li>On data location: treat it like any US-hosted SaaS (Salesforce, HubSpot) — standard GDPR mechanisms apply</li>
+        <li>Counter-current to watch: some large firms are reportedly investing heavily in <strong>fine-tuning their own open-weight models</strong> because "your data and your knowledge is your gold"</li>
+      </ul>
+    </div></div>
+  </div>
+
+  <h2 class="section-title" style="margin-top:34px;">Open questions the room left with</h2>
+  <div class="oq"><strong>Privilege &amp; residency:</strong> How will legal teams resolve privilege, data residency, and trust requirements across jurisdictions?</div>
+  <div class="oq"><strong>From experiment to institution:</strong> How can firms turn individual experiments into secure, maintained, widely adopted tools?</div>
+</section>
+
+<!-- ============ DEMOS ============ -->
+<section class="panel" id="demos">
+  <h2 class="section-title">Four demos, four patterns worth stealing</h2>
+  <p class="section-intro">Each demo showed a different architecture for putting Claude to work in legal.</p>
+
+  <div class="demo">
+    <h3>Legal intake that resolves itself</h3>
+    <div class="org">Remote — legal operations</div>
+    <p>An in-house intake system handling <strong>~10,000 tickets a year, about half with no human intervention</strong>. A small, fast model (Haiku) classifies incoming requests from Slack; ~50 specialist bots on stronger models (Opus / Sonnet) answer from playbooks the lawyers maintain in Notion; hard rules stay <strong>deterministic</strong> (e.g. assignment by topic, country, and capacity — no LLM judgment allowed). Every edited answer feeds back into the playbooks.</p>
+    <p>Second act: legal ops staff were taught Git and now <strong>make merge requests directly into the product</strong> when compliance rules change — cutting deployment of legal changes from months to days or hours, with CI/CD plus human and AI review.</p>
+    <div class="highlights"><span class="hl">Cheap classifier → expensive specialist</span><span class="hl">Deterministic where it must be</span><span class="hl">Playbooks lawyers can edit</span><span class="hl">Lawyers shipping code</span></div>
+  </div>
+
+  <div class="demo">
+    <h3>The opposing-counsel red team</h3>
+    <div class="org">Wordsmith — product legal engineering</div>
+    <p>A skill built from a litigator's own mental checklist: <em>"If I were opposing counsel, how would I attack this?"</em> It finds the load-bearing point of a submission, reconstructs the argument, attacks it on the facts, and adds a skeptical judge's view. The rules matter as much as the steps — <strong>"I don't want a balanced review. Attack it."</strong></p>
+    <p>The transferable idea: encode how you'd teach a trainee to reason, keep judgment with the lawyer, and the same pattern works for contract negotiation or any adversarial review.</p>
+    <div class="highlights"><span class="hl">Systems thinking over bespoke matters</span><span class="hl">Rules, not just steps</span><span class="hl">Shared openly for others to build on</span></div>
+  </div>
+
+  <div class="demo">
+    <h3>Compliance self-assessment at the design stage</h3>
+    <div class="org">Legal Nodes + client in-house team</div>
+    <p>Product teams describe a planned feature in Slack; a Claude project with skills and a knowledge base (GDPR, EU AI Act, internal playbooks) produces a risk report in <strong>~5 minutes for under $4</strong> — versus a 3-day SLA and a full working day of lawyer time before. Compliance review moves from the launch stage to the design stage: "privacy by design," made practical.</p>
+    <div class="highlights"><span class="hl">Self-serve for product teams</span><span class="hl">3 days → 10 minutes</span><span class="hl">Compliance team sees a dashboard</span></div>
+  </div>
+
+  <div class="demo">
+    <h3>The "dismembered reader" proofreading skill</h3>
+    <div class="org">In-house counsel — open-sourced Claude Code skill</div>
+    <p>Plain "proofread this" fails in surprising ways — Claude may grep for common typos or stop halfway, because as an agent it <em>chooses</em> how to read. The fix: a pipeline where scripts extract the text and a stripped-down Claude "reader" — no connectors, no tools, <strong>~11k input tokens instead of 70k</strong> — has no choice but to actually read every word, then scripts write the corrections back as tracked changes in Word.</p>
+    <p>Bonus finding: running the same document across model/effort settings, only the higher-effort configurations caught every error — <strong>simple-seeming skills can deserve expensive settings</strong>. The low-cost reader pattern also makes mass document review (e.g. chronologies) affordable.</p>
+    <div class="highlights"><span class="hl">Constrain the agent's choices</span><span class="hl">1 reader per document</span><span class="hl">Cheap + accurate at scale</span><span class="hl">Open source</span></div>
+  </div>
+</section>
+
+<!-- ============ SPEAKERS ============ -->
+<section class="panel" id="speakers">
+  <h2 class="section-title">Who was on stage</h2>
+  <p class="section-intro">A fireside with Dawn Capital, a practitioner panel, and four live demos.</p>
+  <div class="speakers">
+    <div class="speaker">
+      <div class="avatar">D</div>
+      <h4>Dawn Capital partner</h4>
+      <div class="role">Fireside guest &amp; host</div>
+      <p>Why vertical AI stays investable alongside general models: content, workflows, maintenance, adoption. Asks every founder "will the next model release make you better or worse?"</p>
+    </div>
+    <div class="speaker">
+      <div class="avatar">R</div>
+      <h4>Ryan</h4>
+      <div class="role">Head of Software Engineering, Mourant · Panel</div>
+      <p>Rolled Claude out to 900 people. API-first buying, power-user groups, technical guardrails for lawyer-built tools, and governance for skills-as-dependencies.</p>
+    </div>
+    <div class="speaker">
+      <div class="avatar">C</div>
+      <h4>Chris</h4>
+      <div class="role">Chief Transformation Officer, Founders Law · Panel</div>
+      <p>Lawyer → engineer → founder (Tacit &amp; Tilda, acquired). The definitions guy: skills, ZDR, artifacts, schema, taxonomy. Now spending 18 months building a firm-wide context layer.</p>
+    </div>
+    <div class="speaker">
+      <div class="avatar">M</div>
+      <h4>Margot</h4>
+      <div class="role">Legal Nodes · Panel co-chair</div>
+      <p>Helps in-house teams build vertical solutions on Claude — sandboxes, evals, benchmarks. "95% accuracy is not enough for lawyers." Big bet: legal-engineering education.</p>
+    </div>
+    <div class="speaker">
+      <div class="avatar">J</div>
+      <h4>Jay</h4>
+      <div class="role">Remote · Demo</div>
+      <p>Legal intake system resolving ~50% of 10k yearly tickets autonomously; legal ops team trained to ship compliance changes via merge requests.</p>
+    </div>
+    <div class="speaker">
+      <div class="avatar">L</div>
+      <h4>Larissa</h4>
+      <div class="role">Wordsmith · Demo</div>
+      <p>Ex-litigation counsel turned product legal engineer. Built the opposing-counsel red-team skill from her own adversarial review habits.</p>
+    </div>
+    <div class="speaker">
+      <div class="avatar">N</div>
+      <h4>Nestor &amp; Katerina</h4>
+      <div class="role">Legal Nodes + client · Demo</div>
+      <p>Compliance self-assessment agent embedded in the product design stage — reports in minutes for under $4, with a dashboard for the compliance team.</p>
+    </div>
+    <div class="speaker">
+      <div class="avatar">R</div>
+      <h4>Rupert</h4>
+      <div class="role">In-house counsel · Demo</div>
+      <p>Open-sourced a legal proofreading skill built on the "constrained reader" pattern — scripts around a minimal Claude that must read every word.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ACTION ============ -->
+<section class="panel" id="action">
+  <h2 class="section-title">What to do back at your desk</h2>
+  <p class="section-intro">The panel's practical starting points — tick them off as you go (saved in your browser).</p>
+  <div class="progress-note" id="progressNote"></div>
+
+  <div class="check-item" data-key="map">
+    <div class="box">✓</div>
+    <div class="txt"><strong>Map your workflows before downloading anything</strong><span>Take a piece of paper and map how you actually work. Find the repeatable tasks. Metacognition — zooming out on your own autopilot — is the crucial skill to master before building anything.</span></div>
+  </div>
+  <div class="check-item" data-key="annoy">
+    <div class="box">✓</div>
+    <div class="txt"><strong>Find one annoying recurring task</strong><span>Do it in the same Claude chat window for seven days, building up context on what worked. Then ask: "Can you build a skill of this?"</span></div>
+  </div>
+  <div class="check-item" data-key="skill">
+    <div class="box">✓</div>
+    <div class="txt"><strong>Use Claude's skill-for-creating-skills</strong><span>You can literally say "turn this into a skill" — next conversation, Claude knows how to do that thing.</span></div>
+  </div>
+  <div class="check-item" data-key="sched">
+    <div class="box">✓</div>
+    <div class="txt"><strong>Try scheduled tasks</strong><span>An 8am briefing: "Here's what you said you'd do yesterday and still haven't — you never did invite Shane to that meeting."</span></div>
+  </div>
+  <div class="check-item" data-key="eval">
+    <div class="box">✓</div>
+    <div class="txt"><strong>Measure outcomes with evals</strong><span>Models change underneath you. If you're at 95% accuracy, you need to find the gaps and close them — otherwise a 2-hour task becomes 5 hours of checking.</span></div>
+  </div>
+  <div class="check-item" data-key="github">
+    <div class="box">✓</div>
+    <div class="txt"><strong>Get a GitHub account</strong><span>The closing advice of the demo session — it's where the open-source skills live, and where your own experiments can too.</span></div>
+  </div>
+  <div class="check-item" data-key="knowledge">
+    <div class="box">✓</div>
+    <div class="txt"><strong>Start organizing your knowledge</strong><span>Data is everything with LLMs. Get your know-how categorized, well-structured, and accessible to whichever tool you use — schema and taxonomy led by domain experts.</span></div>
+  </div>
+</section>
+
+<footer>
+  Compiled from the Dawn Capital × Anthropic Claude Legal fireside, panel &amp; demos · 1 December 2026<br>
+  This event is becoming a quarterly series — bring ideas for sessions, venues, and hackathons.
+</footer>
+
+</div>
+
+<script>
+  // ---------- Tabs ----------
+  const tabs = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.panel');
+  tabs.forEach(btn => btn.addEventListener('click', () => {
+    tabs.forEach(b => b.classList.remove('active'));
+    panels.forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.panel).classList.add('active');
+  }));
+
+  // ---------- Accordions ----------
+  document.querySelectorAll('.card-head').forEach(head => {
+    head.addEventListener('click', () => head.parentElement.classList.toggle('open'));
+  });
+
+  // ---------- Quote carousel ----------
+  const quotes = [
+    { q: '"Will the next model release make your product better or worse? If it destroys your existence, it\'s probably not an investable business."', a: 'Dawn Capital — on vertical AI' },
+    { q: '"I\'m not buying your tool to use your tool. I\'m buying your capability — and I want to be able to swap it out in the future."', a: 'Ryan, Mourant — on API-first procurement' },
+    { q: '"A skill is somewhere between a precedent and a bit of software."', a: 'Chris — defining skills' },
+    { q: '"For lawyers, 95% accuracy is not enough. Evals are what help you spot the gaps and fix them."', a: 'Margot, Legal Nodes — on evaluation' },
+    { q: '"I don\'t think it\'s any different from trusting a SaaS vendor. It\'s ultimately a question of trust."', a: 'Chris — on Claude security fears' },
+    { q: '"Your data and your knowledge is your gold. It\'s your business."', a: 'Margot — on why lawyers guard their data' },
+    { q: '"Get your knowledge in good order — categorized well, accessible to whichever tool you\'re using — and you\'re on the right track."', a: 'Chris — on the context layer' }
+  ];
+  let qi = 0;
+  const qEl = document.getElementById('carouselQuote');
+  const aEl = document.getElementById('carouselAttr');
+  const dotsEl = document.getElementById('carouselDots');
+  quotes.forEach((_, i) => {
+    const d = document.createElement('button');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.setAttribute('aria-label', 'Quote ' + (i + 1));
+    d.addEventListener('click', () => showQuote(i, true));
+    dotsEl.appendChild(d);
+  });
+  let timer = setInterval(() => showQuote((qi + 1) % quotes.length), 7000);
+  function showQuote(i, manual) {
+    qi = i;
+    qEl.style.opacity = 0;
+    setTimeout(() => {
+      qEl.textContent = quotes[i].q;
+      aEl.textContent = quotes[i].a;
+      qEl.style.opacity = 1;
+    }, 250);
+    qEl.style.transition = 'opacity 0.25s';
+    dotsEl.querySelectorAll('.dot').forEach((d, j) => d.classList.toggle('active', j === i));
+    if (manual) { clearInterval(timer); timer = setInterval(() => showQuote((qi + 1) % quotes.length), 7000); }
+  }
+
+  // ---------- Checklist ----------
+  const items = document.querySelectorAll('.check-item');
+  const note = document.getElementById('progressNote');
+  function loadChecks() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem('dawnChecklist') || '{}'); } catch(e) {}
+    items.forEach(it => it.classList.toggle('done', !!saved[it.dataset.key]));
+    updateNote();
+  }
+  function updateNote() {
+    const done = document.querySelectorAll('.check-item.done').length;
+    note.textContent = done === 0 ? 'Nothing ticked yet — pick an easy one!' :
+      done === items.length ? '🎉 All done — you are officially Claude-forward.' :
+      done + ' of ' + items.length + ' done';
+  }
+  items.forEach(it => it.addEventListener('click', () => {
+    it.classList.toggle('done');
+    const saved = {};
+    items.forEach(x => saved[x.dataset.key] = x.classList.contains('done'));
+    try { localStorage.setItem('dawnChecklist', JSON.stringify(saved)); } catch(e) {}
+    updateNote();
+  }));
+  loadChecks();
+
+  // ---------- Theme ----------
+  const toggle = document.getElementById('themeToggle');
+  function setTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    toggle.textContent = t === 'dark' ? '☀️ Light' : '🌙 Dark';
+    try { localStorage.setItem('dawnTheme', t); } catch(e) {}
+  }
+  toggle.addEventListener('click', () => {
+    setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+  try { setTheme(localStorage.getItem('dawnTheme') || 'light'); } catch(e) {}
+</script>
+</body>
+</html>
