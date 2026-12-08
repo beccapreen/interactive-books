@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rules + AI — Deterministic & Probabilistic Tech, Explained</title>
+<style>
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --ink: #1a1a2e;
+    --ink-soft: #4a4a68;
+    --ink-faint: #8888a0;
+    --accent: #5b55c0;          /* indigo — the "AI" colour */
+    --accent-soft: #eeedf9;
+    --rules: #2f6f6d;           /* teal — the "rules" colour */
+    --rules-soft: #e9f2f1;
+    --warm: #c15f3c;
+    --warm-soft: #fdf0ea;
+    --border: #e8e6e0;
+    --shadow: 0 2px 12px rgba(26,26,46,0.07);
+    --shadow-lift: 0 8px 28px rgba(26,26,46,0.12);
+    --radius: 14px;
+  }
+  [data-theme="dark"] {
+    --bg: #15151f;
+    --surface: #1e1e2c;
+    --ink: #f0efe9;
+    --ink-soft: #b8b7c8;
+    --ink-faint: #76758c;
+    --accent: #8d87e8;
+    --accent-soft: #232137;
+    --rules: #5aa3a0;
+    --rules-soft: #1e2b2a;
+    --warm: #e07a52;
+    --warm-soft: #2d2320;
+    --border: #2e2e40;
+    --shadow: 0 2px 12px rgba(0,0,0,0.3);
+    --shadow-lift: 0 8px 28px rgba(0,0,0,0.45);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.65;
+    transition: background 0.3s, color 0.3s;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 24px 80px; }
+
+  header { padding: 56px 0 10px; text-align: center; position: relative; }
+  .eyebrow { display: inline-block; font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 14px; }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.12; }
+  h1 .rules-w { color: var(--rules); }
+  h1 .ai-w { color: var(--accent); }
+  .subtitle { margin-top: 14px; color: var(--ink-soft); font-size: 1.05rem; max-width: 640px; margin-left: auto; margin-right: auto; }
+  #themeToggle {
+    position: absolute; top: 20px; right: 0;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 999px; padding: 7px 14px; cursor: pointer;
+    font-size: 0.85rem; color: var(--ink-soft); box-shadow: var(--shadow);
+  }
+
+  .one-liner {
+    margin: 36px 0;
+    background: linear-gradient(120deg, var(--rules) 0%, #3a3580 60%, var(--accent) 100%);
+    color: #fff; border-radius: var(--radius); padding: 34px 36px;
+    box-shadow: var(--shadow-lift); text-align: center;
+  }
+  .one-liner .label { font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.85; margin-bottom: 10px; }
+  .one-liner p { font-size: 1.28rem; font-weight: 500; line-height: 1.45; }
+
+  section { margin-top: 54px; }
+  h2 { font-size: 1.45rem; letter-spacing: -0.01em; margin-bottom: 6px; display: flex; align-items: center; gap: 10px; }
+  h2 .n {
+    flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.95rem; font-weight: 700;
+  }
+  .section-intro { color: var(--ink-soft); margin-bottom: 22px; }
+
+  /* Two-column compare */
+  .compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+  .side {
+    background: var(--surface); border: 1px solid var(--border);
+    border-top: 5px solid var(--rules);
+    border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow);
+  }
+  .side.ai { border-top-color: var(--accent); }
+  .side .tag {
+    display: inline-block; font-size: 0.72rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    background: var(--rules-soft); color: var(--rules);
+    padding: 4px 12px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .side.ai .tag { background: var(--accent-soft); color: var(--accent); }
+  .side h3 { font-size: 1.15rem; margin-bottom: 4px; }
+  .side .def { font-size: 0.92rem; color: var(--ink-soft); margin-bottom: 14px; }
+  .side ul { list-style: none; }
+  .side li { font-size: 0.89rem; color: var(--ink-soft); padding: 7px 0 7px 26px; position: relative; border-top: 1px solid var(--border); }
+  .side li::before { position: absolute; left: 0; top: 7px; }
+  .side li.plus::before { content: "✓"; color: var(--rules); font-weight: 700; }
+  .side.ai li.plus::before { content: "✓"; color: var(--accent); }
+  .side li.minus::before { content: "✕"; color: var(--warm); font-weight: 700; }
+  .side .eg { margin-top: 12px; font-size: 0.83rem; background: var(--rules-soft); color: var(--rules); border-radius: 8px; padding: 9px 13px; font-weight: 500; }
+  .side.ai .eg { background: var(--accent-soft); color: var(--accent); }
+
+  .quote {
+    border-left: 3px solid var(--warm); background: var(--warm-soft);
+    border-radius: 0 10px 10px 0; padding: 16px 20px; margin: 22px 0; font-style: italic;
+  }
+  .quote .attr { display: block; font-style: normal; font-size: 0.8rem; color: var(--ink-faint); margin-top: 6px; }
+
+  /* Pipeline */
+  .pipeline {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 26px; box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .pipeline h3 { font-size: 1.02rem; margin-bottom: 2px; }
+  .pipeline .src { font-size: 0.8rem; color: var(--ink-faint); margin-bottom: 16px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .node {
+    font-size: 0.82rem; font-weight: 600; padding: 9px 14px; border-radius: 10px;
+    border: 1.5px solid var(--border); color: var(--ink-soft); background: var(--bg);
+  }
+  .node.ai { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+  .node.rules { background: var(--rules-soft); color: var(--rules); border-color: transparent; }
+  .node.human { background: var(--warm-soft); color: var(--warm); border-color: transparent; }
+  .arrow { color: var(--ink-faint); font-size: 0.9rem; }
+  .pipeline .why { margin-top: 14px; font-size: 0.88rem; color: var(--ink-soft); }
+  .pipeline .why strong { color: var(--ink); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; font-size: 0.82rem; color: var(--ink-soft); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+
+  /* Quiz */
+  .quiz-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .quiz-card .task { font-size: 0.98rem; font-weight: 600; margin-bottom: 14px; }
+  .quiz-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .qbtn {
+    font-family: inherit; font-size: 0.85rem; font-weight: 600;
+    padding: 9px 18px; border-radius: 999px; cursor: pointer;
+    border: 1.5px solid var(--border); background: transparent; color: var(--ink-soft);
+    transition: all 0.2s;
+  }
+  .qbtn:hover { border-color: var(--ink-faint); }
+  .qbtn[data-k="rules"]:hover { border-color: var(--rules); color: var(--rules); }
+  .qbtn[data-k="ai"]:hover { border-color: var(--accent); color: var(--accent); }
+  .qbtn[data-k="blend"]:hover { border-color: var(--warm); color: var(--warm); }
+  .quiz-card.answered .qbtn { pointer-events: none; opacity: 0.45; }
+  .quiz-card.answered .qbtn.chosen { opacity: 1; }
+  .quiz-card.answered .qbtn.correct-k {
+    opacity: 1; color: #fff; border-color: transparent;
+  }
+  .quiz-card.answered .qbtn.correct-k[data-k="rules"] { background: var(--rules); }
+  .quiz-card.answered .qbtn.correct-k[data-k="ai"] { background: var(--accent); }
+  .quiz-card.answered .qbtn.correct-k[data-k="blend"] { background: var(--warm); }
+  .quiz-card .verdict { display: none; margin-top: 14px; font-size: 0.88rem; color: var(--ink-soft); padding: 12px 16px; border-radius: 10px; background: var(--bg); border: 1px dashed var(--border); }
+  .quiz-card.answered .verdict { display: block; animation: fadeUp 0.3s ease; }
+  .quiz-card .verdict strong { color: var(--ink); }
+  .quiz-score { text-align: center; font-size: 0.9rem; color: var(--ink-faint); margin-top: 6px; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Rule of thumb */
+  .thumb { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+  .thumb-card {
+    border-radius: var(--radius); padding: 22px;
+    box-shadow: var(--shadow); border: 1px solid var(--border); background: var(--surface);
+  }
+  .thumb-card.r { border-left: 5px solid var(--rules); }
+  .thumb-card.a { border-left: 5px solid var(--accent); }
+  .thumb-card h3 { font-size: 0.98rem; margin-bottom: 8px; }
+  .thumb-card p { font-size: 0.89rem; color: var(--ink-soft); }
+  .thumb-card .list { margin-top: 10px; font-size: 0.84rem; color: var(--ink-faint); }
+
+  /* Soundbites */
+  .sound {
+    background: var(--surface); border: 1px solid var(--border);
+    border-left: 4px solid var(--warm); border-radius: 10px;
+    padding: 16px 20px; margin-bottom: 12px; box-shadow: var(--shadow); font-size: 0.95rem;
+  }
+  .sound .ctx { display: block; font-size: 0.78rem; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 5px; }
+
+  /* Pitfalls */
+  .pit { display: flex; gap: 14px; margin-bottom: 14px; align-items: flex-start; }
+  .pit .x {
+    flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--warm-soft); color: var(--warm);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.9rem; margin-top: 2px;
+  }
+  .pit p { font-size: 0.93rem; color: var(--ink-soft); }
+  .pit strong { color: var(--ink); }
+
+  footer { text-align: center; margin-top: 60px; font-size: 0.82rem; color: var(--ink-faint); }
+  footer a { color: var(--accent); }
+
+  @media print { #themeToggle { display: none; } body { background: #fff; } }
+  @media (max-width: 600px) {
+    #themeToggle { position: static; margin-bottom: 14px; }
+    header { padding-top: 28px; }
+    .one-liner { padding: 26px 22px; }
+    .one-liner p { font-size: 1.08rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <button id="themeToggle" aria-label="Toggle dark mode">🌙 Dark</button>
+  <span class="eyebrow">LegalTech Explainer · One-Pager</span>
+  <h1><span class="rules-w">Rules</span> + <span class="ai-w">AI</span></h1>
+  <p class="subtitle">Why the best legal tech products mix deterministic and probabilistic technology — and how to spot which belongs where.</p>
+</header>
+
+<div class="one-liner">
+  <div class="label">If you only remember one sentence</div>
+  <p>Great AI products put fixed rules where being wrong is unacceptable, and AI where the input is messy and the output gets reviewed — each where its failure mode doesn't matter.</p>
+</div>
+
+<section id="two-kinds">
+  <h2><span class="n">1</span> The two kinds of tech</h2>
+  <div class="compare">
+    <div class="side">
+      <span class="tag">Deterministic · "Rules"</span>
+      <h3>Same input, same output. Always.</h3>
+      <p class="def">Traditional software: fixed logic someone wrote down. It never improvises and never has a creative interpretation of your liability cap.</p>
+      <ul>
+        <li class="plus">Perfectly consistent and auditable</li>
+        <li class="plus">Enforces policy exactly as written</li>
+        <li class="plus">Test it once, like normal software</li>
+        <li class="minus">Brittle — only handles what was anticipated</li>
+        <li class="minus">Helpless with messy, unstructured input</li>
+      </ul>
+      <div class="eg">An Excel formula · a document automation template · "invoices over £10k need partner sign-off"</div>
+    </div>
+    <div class="side ai">
+      <span class="tag">Probabilistic · "AI"</span>
+      <h3>Predicts the most likely answer.</h3>
+      <p class="def">Large language models like Claude: flexible, judgment-shaped reasoning over unstructured material. Same input, potentially different output each time.</p>
+      <ul>
+        <li class="plus">Reads anything — messy emails, unfamiliar contracts</li>
+        <li class="plus">Handles tasks nobody wrote rules for</li>
+        <li class="plus">Drafts, summarises, triages, classifies</li>
+        <li class="minus">Occasionally, confidently wrong</li>
+        <li class="minus">Can drift when the model changes — needs evals</li>
+      </ul>
+      <div class="eg">Summarise this 60-email thread · what topic is this request about? · red-team my submission</div>
+    </div>
+  </div>
+  <div class="quote">"I don't think chat assistants are where the next ten years of innovation is going to come from. I'd like to see people taking what they've learned from chat and building better and better products — a mix of deterministic and non-deterministic tech."<span class="attr">— Chris, Founders Law · Dawn Capital × Claude Legal fireside, Dec 2026 (12-month prediction)</span></div>
+</section>
+
+<section id="quiz">
+  <h2><span class="n">2</span> Try it: rules, AI, or a blend?</h2>
+  <p class="section-intro">For each legal task, pick the right technology. The point isn't to get them all "right" — it's to notice the questions you ask yourself as you choose.</p>
+
+  <div class="quiz-card" data-answer="rules">
+    <p class="task">⏳ Calculate the limitation deadline for a claim</p>
+    <div class="quiz-btns">
+      <button class="qbtn" data-k="rules">Rules</button>
+      <button class="qbtn" data-k="ai">AI</button>
+      <button class="qbtn" data-k="blend">Blend</button>
+    </div>
+    <div class="verdict"><strong>Rules.</strong> One right answer, and being wrong is catastrophic. Dates and deadlines are arithmetic — the last place you want a system that's "usually right". (AI can helpfully <em>extract</em> the trigger dates from documents first — but the calculation itself must be deterministic.)</div>
+  </div>
+
+  <div class="quiz-card" data-answer="ai">
+    <p class="task">📥 Summarise a messy 60-email thread before a matter handover</p>
+    <div class="quiz-btns">
+      <button class="qbtn" data-k="rules">Rules</button>
+      <button class="qbtn" data-k="ai">AI</button>
+      <button class="qbtn" data-k="blend">Blend</button>
+    </div>
+    <div class="verdict"><strong>AI.</strong> Unstructured input, no fixed rules could ever cover it, and the output lands in front of a lawyer who reviews it anyway. Classic LLM territory — and one of the panel's own favourite time-savers.</div>
+  </div>
+
+  <div class="quiz-card" data-answer="rules">
+    <p class="task">🎯 Decide which lawyer gets an incoming ticket — by topic, country, and who has capacity</p>
+    <div class="quiz-btns">
+      <button class="qbtn" data-k="rules">Rules</button>
+      <button class="qbtn" data-k="ai">AI</button>
+      <button class="qbtn" data-k="blend">Blend</button>
+    </div>
+    <div class="verdict"><strong>Rules.</strong> This is Remote's real design choice: "We know this happens in a really strict way, so we don't want the LLM to make a judgment call on that." The assignment rule <em>is</em> the policy — it must run identically every time. (The LLM helped <em>design</em> the rule; it doesn't get to run it.)</div>
+  </div>
+
+  <div class="quiz-card" data-answer="ai">
+    <p class="task">🏷️ Read an incoming request in plain English and work out what topic it's about</p>
+    <div class="quiz-btns">
+      <button class="qbtn" data-k="rules">Rules</button>
+      <button class="qbtn" data-k="ai">AI</button>
+      <button class="qbtn" data-k="blend">Blend</button>
+    </div>
+    <div class="verdict"><strong>AI.</strong> Humans phrase things a thousand ways; keyword rules break immediately. A small, fast model classifying into ~50 topics is exactly what Remote runs at its front door — cheap AI where a mistake just means a bot hands off to the right one.</div>
+  </div>
+
+  <div class="quiz-card" data-answer="blend">
+    <p class="task">📝 Review a counterparty's contract against the firm's negotiation playbook</p>
+    <div class="quiz-btns">
+      <button class="qbtn" data-k="rules">Rules</button>
+      <button class="qbtn" data-k="ai">AI</button>
+      <button class="qbtn" data-k="blend">Blend</button>
+    </div>
+    <div class="verdict"><strong>Blend.</strong> The playbook — your fallback positions, escalation thresholds, deal-breakers — is deterministic: written down, versioned, enforced. But recognising that clause 14.2's creative drafting is actually an indemnity in disguise? That needs AI reading. Rules hold the positions; AI maps the messy document onto them.</div>
+  </div>
+
+  <div class="quiz-card" data-answer="blend">
+    <p class="task">🔍 Proofread a 90-page agreement and return tracked changes in Word</p>
+    <div class="quiz-btns">
+      <button class="qbtn" data-k="rules">Rules</button>
+      <button class="qbtn" data-k="ai">AI</button>
+      <button class="qbtn" data-k="blend">Blend</button>
+    </div>
+    <div class="verdict"><strong>Blend.</strong> This is Rupert's open-sourced skill: a deterministic script extracts the text, a stripped-down AI "reader" does the one thing only an LLM can (actually read and spot errors), and another script writes the corrections back as tracked changes. The AI is caged so it has no choices except the useful one.</div>
+  </div>
+
+  <div class="quiz-score" id="quizScore"></div>
+</section>
+
+<section id="patterns">
+  <h2><span class="n">3</span> What the blend looks like in a real product</h2>
+  <p class="section-intro">Three architectures demoed at the Dawn fireside, colour-coded:</p>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--rules-soft); border:1px solid var(--rules)"></span> Deterministic (rules)</span>
+    <span><span class="sw" style="background:var(--accent-soft); border:1px solid var(--accent)"></span> Probabilistic (AI)</span>
+    <span><span class="sw" style="background:var(--warm-soft); border:1px solid var(--warm)"></span> Human</span>
+  </div>
+
+  <div class="pipeline">
+    <h3>Legal intake that resolves itself</h3>
+    <p class="src">Remote — ~10,000 tickets/year, half resolved with no human touch</p>
+    <div class="flow">
+      <span class="node">Slack question</span><span class="arrow">→</span>
+      <span class="node ai">Classify topic (small model)</span><span class="arrow">→</span>
+      <span class="node rules">Route by topic + country + capacity</span><span class="arrow">→</span>
+      <span class="node ai">Specialist bot drafts from playbook</span><span class="arrow">→</span>
+      <span class="node rules">Risk threshold met?</span><span class="arrow">→</span>
+      <span class="node human">Lawyer, only when escalated</span>
+    </div>
+    <p class="why"><strong>Why it works:</strong> AI absorbs the messy language at the edges; hard rules enforce policy in the middle. "A blend of reasoning that happens with AI, and hardcoded rules that actually enforce some of this stuff."</p>
+  </div>
+
+  <div class="pipeline">
+    <h3>The caged proofreader</h3>
+    <p class="src">Open-sourced Claude Code skill — demoed by Rupert</p>
+    <div class="flow">
+      <span class="node">Word document</span><span class="arrow">→</span>
+      <span class="node rules">Script extracts text + numbering</span><span class="arrow">→</span>
+      <span class="node ai">Minimal "reader" must read every word</span><span class="arrow">→</span>
+      <span class="node rules">Script writes tracked changes</span><span class="arrow">→</span>
+      <span class="node human">Lawyer accepts / rejects each change</span>
+    </div>
+    <p class="why"><strong>Why it works:</strong> left to choose, an agentic AI might grep for typos or stop halfway. Scripts remove every choice except the one you want it to make.</p>
+  </div>
+
+  <div class="pipeline">
+    <h3>Compliance self-assessment at the design stage</h3>
+    <p class="src">Legal Nodes + in-house client — reports in ~5 minutes, under $4</p>
+    <div class="flow">
+      <span class="node">Feature idea in Slack</span><span class="arrow">→</span>
+      <span class="node ai">Claude reasons over the description</span><span class="arrow">→</span>
+      <span class="node rules">Fixed playbooks, GDPR / EU AI Act knowledge base</span><span class="arrow">→</span>
+      <span class="node ai">Drafts risk report</span><span class="arrow">→</span>
+      <span class="node rules">Dashboard + escalation thresholds</span><span class="arrow">→</span>
+      <span class="node human">Compliance team, when triggered</span>
+    </div>
+    <p class="why"><strong>Why it works:</strong> the AI reasons <em>against</em> fixed reference points — the playbooks and regulations don't move, so the reasoning stays anchored.</p>
+  </div>
+</section>
+
+<section id="thumb">
+  <h2><span class="n">4</span> The rule of thumb</h2>
+  <p class="section-intro">Two questions sort almost any legal task:</p>
+  <div class="thumb">
+    <div class="thumb-card r">
+      <h3>One right answer, and being wrong is unacceptable?</h3>
+      <p><strong>Deterministic.</strong> Write it as a rule, test it once, audit it forever.</p>
+      <p class="list">Court deadlines · signing authority · conflicts checks · fee calculations · who may approve what · data-handling restrictions by jurisdiction</p>
+    </div>
+    <div class="thumb-card a">
+      <h3>Messy input, judgment-shaped task, output gets reviewed?</h3>
+      <p><strong>Probabilistic.</strong> Use AI — and put evals around it, because it can drift.</p>
+      <p class="list">First drafts · summaries · triage · classification · extracting terms · red-teaming arguments · horizon scanning</p>
+    </div>
+  </div>
+  <div class="quote">The connection to evals: the probabilistic parts are precisely the parts that need benchmarking, because they can silently change. The deterministic parts need testing once — like normal software. Knowing which is which tells you where to spend your quality-control effort.<span class="attr">See the companion one-pager: Evals, Explained</span></div>
+</section>
+
+<section id="soundbites">
+  <h2><span class="n">5</span> How to explain it in one breath</h2>
+  <div class="sound"><span class="ctx">To a managing partner</span>"We use AI where flexibility earns money — reading, drafting, triaging — and hard-coded rules where consistency protects us: deadlines, approvals, escalation. The product is the combination, not the chatbot."</div>
+  <div class="sound"><span class="ctx">To a sceptical lawyer</span>"Think of it as a brilliant trainee working inside a strict checklist. The trainee reads and drafts; the checklist decides what they're allowed to sign off and when it goes to you. We don't let the trainee rewrite the checklist."</div>
+  <div class="sound"><span class="ctx">To a vendor in procurement</span>"Walk me through your architecture: which decisions does the model make, and which are enforced in code? If the answer is 'the model decides everything', that's not a product — that's a chat window with a logo."</div>
+  <div class="sound"><span class="ctx">At the proverbial dinner party</span>"AI is like a gifted improviser, and traditional software is like sheet music. The good products let the improviser play over a fixed chord structure — jazz, not chaos."</div>
+</section>
+
+<section id="pitfalls">
+  <h2><span class="n">6</span> Common pitfalls</h2>
+  <div class="pit"><div class="x">✕</div><p><strong>Letting the LLM run the policy.</strong> If a rule matters enough to write down — assignment, approval thresholds, deadlines — it matters enough to enforce in code. Asking the model to "always follow" a rule is a request, not a guarantee.</p></div>
+  <div class="pit"><div class="x">✕</div><p><strong>Hard-coding the judgment calls.</strong> The opposite error: writing a thousand brittle keyword rules for something an LLM does better — classifying requests, reading clauses. You end up maintaining a rules museum.</p></div>
+  <div class="pit"><div class="x">✕</div><p><strong>An agent with too many choices.</strong> Rupert's lesson: an unconstrained AI handed a document may skim, search, or stop halfway. Design the pipeline so the AI's only available move is the one you want.</p></div>
+  <div class="pit"><div class="x">✕</div><p><strong>No human trigger points.</strong> The blend needs defined, deterministic escalation — risk level, matter type, exception requests — not the AI deciding for itself when a lawyer should look.</p></div>
+  <div class="pit"><div class="x">✕</div><p><strong>Evaluating the whole as one blob.</strong> Score the AI steps with evals and the rules with ordinary software tests. A blended "it seems fine" hides which half is failing.</p></div>
+</section>
+
+<footer>
+  Companion to <a href="../evals-explained/">Evals, Explained</a> and the <a href="../dawn-fireside-claude-legal/">Dawn Fireside takeaways</a> · December 2026<br>
+  Works as a printed one-pager too — just hit print.
+</footer>
+
+</div>
+
+<script>
+  // Theme
+  const toggle = document.getElementById('themeToggle');
+  function setTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    toggle.textContent = t === 'dark' ? '☀️ Light' : '🌙 Dark';
+    try { localStorage.setItem('dawnTheme', t); } catch(e) {}
+  }
+  toggle.addEventListener('click', () => setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+  try { setTheme(localStorage.getItem('dawnTheme') || 'light'); } catch(e) {}
+
+  // Quiz
+  let attempted = 0, correct = 0;
+  const cards = document.querySelectorAll('.quiz-card');
+  cards.forEach(card => {
+    card.querySelectorAll('.qbtn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (card.classList.contains('answered')) return;
+        card.classList.add('answered');
+        btn.classList.add('chosen');
+        const right = card.dataset.answer;
+        card.querySelector('.qbtn[data-k="' + right + '"]').classList.add('correct-k');
+        attempted++;
+        if (btn.dataset.k === right) correct++;
+        document.getElementById('quizScore').textContent =
+          attempted < cards.length
+            ? correct + ' / ' + attempted + ' so far'
+            : 'Final score: ' + correct + ' / ' + cards.length + (correct === cards.length ? ' — you think like a product architect.' : ' — the near-misses are where the interesting design conversations live.');
+      });
+    });
+  });
+</script>
+</body>
+</html>
